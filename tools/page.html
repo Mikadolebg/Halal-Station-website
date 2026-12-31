@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Halal Station: Islamic apps for the PS4</title>
+<meta name="description" content="Listen to the Quran, read it, and learn to read Arabic, on your PS4. One app brings all three, and keeps them up to date.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2a1d13">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Halal Station">
+<meta property="og:description" content="Listen to the Quran, read it, and learn to read Arabic, on your PS4.">
+<meta property="og:url" content="{{site}}">
+<meta property="og:image" content="{{site}}media/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="{{site}}">
+<link rel="icon" href="media/icon.webp">
+<link rel="apple-touch-icon" href="media/icon.webp">
+<link rel="preload" href="geist.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+{{css}}
+</style>
+</head>
+<body>
+<div id="room">
+  <canvas id="light" aria-hidden="true"></canvas>
+  <div id="tv"><video id="station" muted loop playsinline preload="auto" poster="media/station.webp"></video><img id="other" alt=""></div>
+</div>
+
+<header class="wall" id="top"><div class="words">
+  <nav><a class="mark" href="#top" aria-label="Halal Station"><img src="media/icon.webp" alt="" width="36" height="36"></a><a class="app" href="#quran">Quran</a><a class="app" href="#mushaf">Mushaf</a><a class="app" href="#rules">Rules of Medinah</a><a href="{{gh}}Halal-Station-ps4">GitHub</a></nav>
+  <div class="say"><h1>Halal Station</h1>
+    <p>Listen to the Quran, read it, and learn to read Arabic, on your PS4. One app brings all three, and keeps them up to date.</p>
+    <div class="acts"><a class="btn" href="#get">Download for PS4</a><button class="btn glass" data-film="0" data-room>{{play}}Watch the films</button></div></div>
+  <div id="places"><p id="told" aria-live="off"></p><div class="guide"><button class="knob" type="button" id="still" aria-label="Pause">{{knob}}</button><div id="dots" role="group" aria-label="The themes of the station"></div></div></div>
+</div></header>
+
+<main>
+{{bands}}
+</main>
+
+<section class="wall" id="get"><div class="words">
+  <nav><a class="mark" href="#top" aria-label="Back to the top"><img src="media/icon.webp" alt="" width="36" height="36"></a><a href="{{gh}}Halal-Station-ps4">Source code</a><a href="{{gh}}Halal-Station-ps4/blob/master/LICENSE">License</a></nav>
+  <div class="say"><h2 class="big">Put it on your PS4</h2>
+    <div class="get"><a class="btn" href="{{gh}}Halal-Station-ps4/releases/latest/download/Halal-Station.pkg">Halal Station, 8 MB<small>Downloads the apps you choose</small></a><a class="btn glass" href="{{gh}}Halal-Station-ps4/releases/latest/download/Halal-Station-Complete.pkg">Complete edition, 251 MB<small>The three apps inside, no internet needed</small></a></div>
+    <p class="need">You need GoldHEN: install the package with its Package Installer. Halal Station is free, and sends nothing about you.</p></div>
+</div></section>
+
+<dialog id="cinema" aria-label="The films" tabindex="-1" autofocus>
+  <div id="box"><video id="v" playsinline preload="none"></video></div>
+  <div id="bar">
+    <div id="time"><span id="now">0:00</span><input class="line" id="line" type="range" min="0" max="1000" value="0" aria-label="Where the film is"><span id="all">0:00</span></div>
+    <div id="keys">
+      <div id="choose"><div id="shelf" role="group" aria-label="Films"></div>
+        <div id="pace"><button class="pill" type="button" id="speed" aria-haspopup="true" aria-expanded="false" aria-label="Speed, 1×"><b>1×</b><span>speed</span></button><div id="paces" role="radiogroup" aria-label="Speed"></div></div></div>
+      <div id="moves"><button class="pill" type="button" id="back" aria-label="Ten seconds back"><svg viewBox="0 0 24 24"><path d="M12 4.500a8.200 8.200 0 1 1-7.800 5.700M12 4.500L8.800 1.700M12 4.500L8.800 7.300"/><text x="12" y="15.800">10</text></svg></button><button class="pill" type="button" id="play" aria-label="Pause">{{knob}}</button><button class="pill" type="button" id="ahead" aria-label="Ten seconds forward"><svg viewBox="0 0 24 24"><path d="M12 4.500a8.200 8.200 0 1 0 7.800 5.700M12 4.500l3.200-2.800M12 4.500l3.200 2.800"/><text x="12" y="15.800">10</text></svg></button></div>
+      <button class="pill" type="button" id="sound" aria-label="Mute"><svg class="off" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/></svg><svg class="on" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.500a8 8 0 0 1 0 11"/></svg></button>
+    </div>
+  </div>
+  <button class="pill" type="button" id="leave" aria-label="Back to the room"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</dialog>
+
+<script type="application/json" id="data">{{data}}</script>
+<script src="page.js"></script>
+</body>
+</html>

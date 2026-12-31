@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Halal Station: Islamic apps for the PS4</title>
+<meta name="description" content="Listen to the Quran, read it, and learn to read Arabic, on your PS4. One app brings all three, and keeps them up to date.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2a1d13">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Halal Station">
+<meta property="og:description" content="Listen to the Quran, read it, and learn to read Arabic, on your PS4.">
+<meta property="og:url" content="https://mikadolebg.github.io/Halal-Station-website/">
+<meta property="og:image" content="https://mikadolebg.github.io/Halal-Station-website/media/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://mikadolebg.github.io/Halal-Station-website/">
+<link rel="icon" href="media/icon.webp">
+<link rel="apple-touch-icon" href="media/icon.webp">
+<link rel="preload" href="geist.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: Geist; src: url(geist.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+:root { color-scheme: light; --ink: #0a1f44; --out: cubic-bezier(.23, 1, .32, 1); --both: cubic-bezier(.65, 0, .35, 1); }
+* { box-sizing: border-box; min-width: 0; }
+html { touch-action: manipulation; background: #2a1d13; scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; }
+html.still { overflow: hidden; background: #08090c; }
+body { margin: 0; color: var(--ink); font: 400 17px/1.5 Geist, system-ui, sans-serif; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overflow-x: clip; }
+h1, h2, p, ul { margin: 0; padding: 0; } ul { list-style: none; } img { max-width: 100%; } a { color: inherit; }
+h1, h2 { font-weight: 600; line-height: 1.05; letter-spacing: -.03em; text-wrap: balance; }
+:focus-visible { outline: 3px solid #7cc0f2; outline-offset: 3px; }
+
+/* The room: always behind. The page passes over it, and it is there again at the end. */
+#room { position: fixed; inset: 0; height: 100lvh; overflow: hidden; background: #2a1d13 center / cover; transform-origin: 0 0; will-change: transform; }
+#room canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; } #room canvas.on { opacity: 1; }
+#room::after { content: ""; position: absolute; inset: 0 0 auto; height: 170px; background: linear-gradient(#1d120aa6, #1d120a00); pointer-events: none; } /* behind the links, near the lamp */
+#tv { position: absolute; background: linear-gradient(#3b4049, #14171c 12%, #0c0e12 96%, #2a2e36); }
+#tv, .film { cursor: grab; touch-action: pan-y; } #box { cursor: pointer; touch-action: none; } #tv:active, .film:active { cursor: grabbing; }
+#tv, .film, #box, #dots { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#tv > * { position: absolute; display: block; object-fit: cover; }
+#tv img { opacity: 0; transition: opacity .45s; } #tv img.on { opacity: 1; }
+
+/* What is written on its wall stays on it: the apps pass in front, and nothing ever crosses the
+   television. The room is seen at the top of the page, then at its end, with other words. */
+.wall { height: 100svh; } main { position: relative; z-index: 1; }
+.words { position: fixed; inset: 0 0 auto; height: 100svh; display: flex; flex-direction: column; color: #fff; text-align: center; text-shadow: 0 1px 14px #1a0f0766; pointer-events: none; transition: opacity .35s; }
+#get .words, .end #top .words { visibility: hidden; } .end #get .words { visibility: visible; }
+.wall a, .wall button { pointer-events: auto; text-shadow: none; }
+.away .words { opacity: 0; transition-duration: .2s; }
+nav { display: flex; align-items: center; gap: 4px; padding: 14px 16px; font-size: 15px; font-weight: 500; }
+nav a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 12px; text-decoration: none; transition: background-color .16s; }
+nav .mark { margin-right: auto; padding: 0; } nav img { width: 36px; height: 36px; border-radius: 9px; }
+@media (hover: hover) { nav a:hover { background: #ffffff1f; } nav .mark:hover { background: none; } }
+@media (max-width: 700px) { nav .app { display: none; } }
+.say { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 0 20px; }
+h1 { font-size: clamp(42px, 5.2vw, 68px); } h2.big { font-size: clamp(34px, 3.8vw, 52px); }
+.say p { max-width: 34em; font-size: clamp(16px, 1.35vw, 19px); line-height: 1.45; text-wrap: balance; }
+.acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 0 22px; border: 0; border-radius: 14px; background: #fff; color: #23170d; font: 600 16px/1.2 Geist, system-ui, sans-serif; text-decoration: none; cursor: pointer; transition: transform .16s var(--out), background-color .16s; }
+.btn svg { width: 13px; height: 13px; fill: currentColor; }
+.btn.glass { background: #1d120a8c; color: #fff; }
+.btn:active { transform: scale(.97); }
+@media (hover: hover) { .btn:hover { background: #ffffffe0; } .btn.glass:hover { background: #1d120ab8; } }
+
+/* The places of the station: under the television. */
+#places { position: absolute; display: flex; align-items: center; justify-content: space-between; gap: 6px 20px; }
+#told { font-size: 15px; line-height: 1.35; text-align: left; }
+#told b { font-weight: 600; margin-right: .55em; }
+.guide { flex: 0 0 340px; display: flex; align-items: center; gap: 14px; } .wall .guide > * { pointer-events: auto; }
+#dots { position: relative; flex: 1; height: 44px; margin-right: 12px; cursor: pointer; touch-action: none; --p: 0; }
+#dots::before { content: ""; position: absolute; left: 0; right: 0; top: 20px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #fff calc(var(--p) * 100%), #ffffff4d 0); }
+#dots::after { content: ""; position: absolute; left: calc(var(--p) * 100%); top: 13px; width: 4px; height: 18px; margin-left: -2px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 2px #1a0f0766; }
+#dots button { position: absolute; top: 0; width: 32px; height: 44px; margin-left: -16px; padding: 0; border: 0; background: none; display: grid; place-items: center; pointer-events: none; }
+#dots i { width: 18px; height: 18px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px #ffffff40; transition: box-shadow .2s, transform .2s var(--out); }
+#dots [aria-pressed=true] i { box-shadow: 0 0 0 2px #1a0f07, 0 0 0 4px #fff; }
+.knob { flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--knob, #1d120a8c); color: inherit; display: grid; place-items: center; cursor: pointer; transition: transform .16s var(--out), background-color .16s; } .knob:active { transform: scale(.95); }
+.knob svg, .pill svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.200; stroke-linecap: round; stroke-linejoin: round; } .knob .on, #play .on { fill: currentColor; stroke-width: 1.500; }
+
+/* A line to go forward and back: 44 pixels high for a finger, wherever it is. */
+.line { flex: 1; width: 100%; height: 44px; margin: 0; appearance: none; background: none; cursor: pointer; touch-action: none; --p: 0; --on: #fff; --off: #ffffff4d; }
+.line::-webkit-slider-runnable-track { height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--on) calc(14px + var(--p) * (100% - 28px)), var(--off) 0); } .line::-moz-range-track { height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--on) calc(14px + var(--p) * (100% - 28px)), var(--off) 0); }
+.line::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -11.500px; border: 0; background: radial-gradient(circle, var(--on) 8.500px, transparent 9px); } .line::-moz-range-thumb { width: 28px; height: 28px; border: 0; background: radial-gradient(circle, var(--on) 8.500px, transparent 9px); }
+
+/* The apps: each in its own light. Nothing is laid over their films: verses pass everywhere in one of them. */
+.app-band { position: relative; background: var(--bg); color: var(--fg); padding: clamp(40px, 5vw, 72px) max(16px, calc(50vw - 620px)) clamp(44px, 5vw, 76px); scroll-margin-top: 0; }
+.app-band:first-child { border-radius: 28px 28px 0 0; } .app-band:last-child { border-radius: 0 0 28px 28px; }
+.view { width: min(100%, max(560px, calc((100svh - 372px) * 16 / 9))); margin: 0 auto; }
+.scrub { display: flex; align-items: center; gap: 10px; margin-top: 8px; --knob: var(--low); } .scrub .line { --on: var(--ac); --off: color-mix(in srgb, var(--fg) 24%, transparent); }
+.film { position: relative; aspect-ratio: 16 / 9; border-radius: 1.6% / 2.85%; overflow: hidden; background: #0b0d11; cursor: pointer; box-shadow: 0 34px 60px -30px var(--sh); }
+.film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.what { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 48px; width: min(100%, max(980px, calc((100svh - 372px) * 16 / 9))); margin: clamp(14px, 1.6vw, 22px) auto 0; }
+.what h2 { display: flex; align-items: center; gap: 14px; font-size: clamp(32px, 3.2vw, 44px); } .what h2 img { width: 56px; height: 56px; border-radius: 13px; }
+.what > div > p { margin-top: 14px; font-size: 19px; line-height: 1.4; max-width: 24em; text-wrap: pretty; }
+.what ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; font-size: 16px; line-height: 1.35; }
+.what li { padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); text-wrap: pretty; }
+.what .acts { justify-content: flex-start; margin-top: 22px; }
+.what .btn { background: var(--ac); color: var(--on); } .what .btn.plain { background: var(--low); color: var(--fg); }
+@media (hover: hover) { .what .btn:hover { background: color-mix(in srgb, var(--ac) 88%, #000); } .what .btn.plain:hover { background: color-mix(in srgb, var(--low) 90%, var(--fg)); } }
+.more { margin-top: 10px; font-size: 15px; } .more a { display: inline-flex; align-items: center; min-height: 32px; text-underline-offset: 3px; text-decoration-thickness: 1px; margin-right: 18px; }
+.quran { --bg: #0075c5; --fg: #fff; --ac: #fff; --on: #00589a; --low: #0000002e; --sh: #00294aa6; }
+.mushaf { --bg: #e9e2d2; --fg: #20301f; --ac: #1f7a4d; --on: #fff; --low: #20301f17; --sh: #4d412ba6; }
+.rules { --bg: #dcead3; --fg: #16351d; --ac: #c40074; --on: #fff; --low: #16351d14; --sh: #274d2ea6; }
+
+/* The two editions, on the wall. */
+.get { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 4px; }
+.get .btn { flex-direction: column; gap: 3px; min-height: 64px; min-width: 250px; padding: 10px 22px; } .get small { font-size: 14px; font-weight: 400; opacity: .82; }
+#get .say p.need { font-size: 15px; max-width: 40em; }
+
+/* Inside the television. */
+dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #08090c; color: #fff; overflow: hidden; } dialog::backdrop { background: none; }
+dialog[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+#cinema { background: #08090c00; transition: background-color .5s; } #cinema.in { background: #08090c; }
+#box { position: relative; flex: none; width: min(100vw - 128px, calc((100dvh - 124px) * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 1.6% / 2.85%; overflow: hidden; background: #0b0d11 center / cover; transform-origin: 0 0; }
+#box video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+#bar { flex: none; width: max(min(100vw - 24px, 760px), min(100vw - 128px, calc((100dvh - 124px) * 16 / 9))); opacity: 0; transition: opacity .3s; } #cinema.in #bar, #cinema.in #leave { opacity: 1; }
+#time { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; } #time span { flex: none; min-width: 34px; } #all { text-align: right; color: #ffffffa6; }
+#keys { display: flex; justify-content: space-between; align-items: center; gap: 12px; } #pace { position: relative; } #choose, #shelf, #moves { display: flex; align-items: center; gap: 6px; } #choose { gap: 10px; }
+.pill { flex: none; min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 22px; display: flex; align-items: center; justify-content: center; gap: 6px; background: #ffffff1c; color: #fff; font: 600 15px/1 Geist, system-ui, sans-serif; font-variant-numeric: tabular-nums; cursor: pointer; transition: transform .16s var(--out), background-color .16s, opacity .3s; } .pill:active { transform: scale(.95); }
+@media (hover: hover) { .pill:hover, .knob:hover { background: #ffffff33; } .scrub .knob:hover { background: color-mix(in srgb, var(--low) 80%, var(--fg)); } }
+.pill svg { width: 22px; height: 22px; } .pill text { fill: currentColor; stroke: none; font: 700 7.500px Geist, system-ui, sans-serif; text-anchor: middle; }
+#play { min-width: 60px; background: #fff; color: #0b0d11; } @media (hover: hover) { #play:hover { background: #ffffffd9; } }
+#leave { position: absolute; top: max(10px, env(safe-area-inset-top)); right: 10px; opacity: 0; }
+.pill.film-of { padding: 0 14px 0 6px; } .film-of img { width: 32px; height: 32px; border-radius: 16px; } .film-of[aria-pressed=true] { background: #fff; color: #0a1f44; }
+@media (max-width: 1080px) { .film-of b { display: none; } .pill.film-of { padding: 0; width: 44px; } }
+#speed b { font-weight: 600; } #speed span { font-weight: 500; opacity: .75; }
+/* Over the line of the film, not over the film. */
+#paces { position: absolute; z-index: 1; left: 0; bottom: 44px; border-radius: 22px; display: flex; background: #2b2f37; box-shadow: 0 10px 30px #000a; transform-origin: 50% 100%; opacity: 0; transform: scale(.94); visibility: hidden; transition: opacity .15s, transform .15s var(--out), visibility 0s .15s; } #pace.open #paces { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+#paces button { width: 58px; min-height: 44px; border: 0; border-radius: 22px; background: none; color: #fff; font: 500 15px/1 Geist, system-ui, sans-serif; cursor: pointer; } #paces button[aria-checked=true] { background: #fff; color: #0b0d11; font-weight: 600; }
+svg.on, .loud #sound .off { display: none; } .loud #sound .on, :is(#cinema, .scrub, #places):not(.plays) .knob .on, #cinema:not(.plays) #play .on { display: block; } :is(.scrub, #places):not(.plays) .knob .off, #cinema:not(.plays) #play .off { display: none; } dialog:focus { outline: none; }
+
+@media (max-aspect-ratio: 1/1) {
+  dialog[open] { padding-top: 52px; gap: 6px; } #box { width: min(100vw, calc((100dvh - 172px) * 4 / 5)); aspect-ratio: 4 / 5; border-radius: 3.7% / 2.96%; } #bar { width: min(100vw - 20px, max(560px, calc((100dvh - 172px) * 4 / 5))); }
+  #sound { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 10px; }
+}
+@media (max-width: 760px) {
+  #room::after { height: 260px; background: linear-gradient(#37271bf2 45%, #37271b00); } /* one sees the ceiling there: it must not cross the title */
+  .say .btn { padding: 0 15px; font-size: 15px; gap: 8px; }
+  .view { width: min(100%, calc((100svh - 112px) * 4 / 5)); } .film { aspect-ratio: 4 / 5; border-radius: 3.7% / 2.96%; } .guide { flex: none; width: 100%; } #choose { gap: 6px; } #speed { padding: 0 6px; min-width: 50px; } #speed span { display: none; } #play { min-width: 48px; }
+  .what { width: 100%; grid-template-columns: minmax(0, 1fr); gap: 26px; } .what ul { gap: 0 18px; font-size: 15px; } .what > div > p { font-size: 18px; }
+  .app-band { padding-top: 16px; } .say { gap: 11px; } .btn { padding: 0 18px; }
+  #places { flex-direction: column; justify-content: space-between; } #told { text-align: center; }
+  .get { gap: 8px; width: 100%; } .get .btn { min-width: 0; flex: 1 1 100%; min-height: 58px; padding: 8px 16px; } #get .say p.need { font-size: 14px; }
+}
+@media (max-width: 380px) { #shelf, #choose, #moves { gap: 3px; } #keys { gap: 4px; } #speed, #play { min-width: 44px; padding: 0 2px; } }
+
+/* A phone on its side: the words on the left of the wall, the television on the right. */
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) { #room::after { height: 100%; background: linear-gradient(90deg, #1d120af2 22%, #1d120a00 56%); } nav { padding: 4px 16px; } .say { align-items: flex-start; width: 46%; padding: 10px 20px; gap: 10px; text-align: left; } .say p { font-size: 15px; } h1, h2.big { font-size: 32px; } .acts, .get { justify-content: flex-start; margin-top: 0; } .btn { min-height: 44px; } .get .btn { flex: 1 1 100%; min-height: 52px; } #told { display: none; } .guide { flex: 1; }
+  #box { width: min(100vw - 116px, calc((100dvh - 66px) * 16 / 9)); } #bar { width: calc(100vw - 24px); display: flex; align-items: center; gap: 12px; } #time { flex: 1; order: 2; } #keys { display: contents; } #sound { order: 3; } #paces { bottom: 0; } dialog[open] { gap: 6px; } }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: .01s !important; } }
+</style>
+</head>
+<body>
+<div id="room">
+  <canvas id="light" aria-hidden="true"></canvas>
+  <div id="tv"><video id="station" muted loop playsinline preload="auto" poster="media/station.webp"></video><img id="other" alt=""></div>
+</div>
+
+<header class="wall" id="top"><div class="words">
+  <nav><a class="mark" href="#top" aria-label="Halal Station"><img src="media/icon.webp" alt="" width="36" height="36"></a><a class="app" href="#quran">Quran</a><a class="app" href="#mushaf">Mushaf</a><a class="app" href="#rules">Rules of Medinah</a><a href="https://github.com/Mikadolebg/Halal-Station-ps4">GitHub</a></nav>
+  <div class="say"><h1>Halal Station</h1>
+    <p>Listen to the Quran, read it, and learn to read Arabic, on your PS4. One app brings all three, and keeps them up to date.</p>
+    <div class="acts"><a class="btn" href="#get">Download for PS4</a><button class="btn glass" data-film="0" data-room><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5l14.5 8.5L6 20.5z"/></svg>Watch the films</button></div></div>
+  <div id="places"><p id="told" aria-live="off"></p><div class="guide"><button class="knob" type="button" id="still" aria-label="Pause"><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button><div id="dots" role="group" aria-label="The themes of the station"></div></div></div>
+</div></header>
+
+<main>
+  <section class="app-band quran" id="quran">
+    <div class="view"><div class="film"><video muted loop playsinline preload="none" data-loop="quran" aria-label="A passage of the film of Quran"></video></div>
+      <div class="scrub"><button class="knob" type="button" aria-label="Pause the preview"><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button><input class="line" type="range" min="0" max="1000" value="0" aria-label="Where the preview of Quran is"></div></div>
+    <div class="what">
+      <div><h2><img src="media/icon-quran.webp" alt="" width="56" height="56" loading="lazy">Quran</h2><p>Listen to the Quran. It goes on when you close the app.</p>
+        <div class="acts"><button class="btn" data-film="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5l14.5 8.5L6 20.5z"/></svg>Watch the film, 2:27</button><a class="btn plain" href="https://github.com/Mikadolebg/Quran-ps4/releases/latest">Download</a></div></div>
+      <div><ul><li>389 recitations in 19 riwayat, Hafs and Warsh among them</li><li>Stream, or download a surah or a whole reciter to listen offline</li><li>Each surah resumes where you stopped, reciter by reciter</li><li>Play, pause and skip from the quick menu</li><li>Remote control from a phone or a browser</li><li>Four themes, 15 languages</li></ul>
+        <p class="more"><a href="https://github.com/Mikadolebg/Quran-ps4-companion/releases/latest">Remote control for your phone</a></p></div>
+    </div>
+  </section>
+  <section class="app-band mushaf" id="mushaf">
+    <div class="view"><div class="film"><video muted loop playsinline preload="none" data-loop="mushaf" aria-label="A passage of the film of Mushaf"></video></div>
+      <div class="scrub"><button class="knob" type="button" aria-label="Pause the preview"><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button><input class="line" type="range" min="0" max="1000" value="0" aria-label="Where the preview of Mushaf is"></div></div>
+    <div class="what">
+      <div><h2><img src="media/icon-mushaf.webp" alt="" width="56" height="56" loading="lazy">Mushaf</h2><p>Read the Quran on the pages of a printed mushaf.</p>
+        <div class="acts"><button class="btn" data-film="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5l14.5 8.5L6 20.5z"/></svg>Watch the film, 3:01</button><a class="btn plain" href="https://github.com/Mikadolebg/Mushaf-ps4/releases/latest">Download</a></div></div>
+      <div><ul><li>604 pages with their tajweed colours, sharp at any size</li><li>The pages follow your finger on the touch pad</li><li>Printed page, parchment and night</li><li>Hide the words and get them back one by one, to memorise</li><li>Bookmarks, and a khatmah that counts the pages you read</li><li>Search in the Quran or in a translation</li></ul>
+        <p class="more"><a href="https://github.com/Mikadolebg/mushaf-tajweed-vector/releases/latest">The same pages in a PDF</a></p></div>
+    </div>
+  </section>
+  <section class="app-band rules" id="rules">
+    <div class="view"><div class="film"><video muted loop playsinline preload="none" data-loop="rules" aria-label="A passage of the film of Rules of Medinah"></video></div>
+      <div class="scrub"><button class="knob" type="button" aria-label="Pause the preview"><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button><input class="line" type="range" min="0" max="1000" value="0" aria-label="Where the preview of Rules of Medinah is"></div></div>
+    <div class="what">
+      <div><h2><img src="media/icon-rules.webp" alt="" width="56" height="56" loading="lazy">Rules of Medinah</h2><p>Learn to read Arabic: choose a letter, hear it.</p>
+        <div class="acts"><button class="btn" data-film="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5l14.5 8.5L6 20.5z"/></svg>Watch the film, 2:28</button><a class="btn plain" href="https://github.com/Mikadolebg/rules-of-medina-ps4/releases/latest">Download</a></div></div>
+      <div><ul><li>Every letter, syllable and word can be heard</li><li>A pause after each sound, to say it yourself</li><li>A quiz: you hear a sound, you find its box</li><li>The voice slows down without changing its pitch</li><li>Up to four controllers on the same page, for the whole family</li><li>19 editions of the book, 32 languages, no internet needed</li></ul>
+        <p class="more"><a href="https://github.com/Mikadolebg/rules-of-medina-app/releases/latest">On Android</a><a href="https://mikadolebg.github.io/rules-of-medina-website/">In your browser</a></p></div>
+    </div>
+  </section>
+</main>
+
+<section class="wall" id="get"><div class="words">
+  <nav><a class="mark" href="#top" aria-label="Back to the top"><img src="media/icon.webp" alt="" width="36" height="36"></a><a href="https://github.com/Mikadolebg/Halal-Station-ps4">Source code</a><a href="https://github.com/Mikadolebg/Halal-Station-ps4/blob/master/LICENSE">License</a></nav>
+  <div class="say"><h2 class="big">Put it on your PS4</h2>
+    <div class="get"><a class="btn" href="https://github.com/Mikadolebg/Halal-Station-ps4/releases/latest/download/Halal-Station.pkg">Halal Station, 8 MB<small>Downloads the apps you choose</small></a><a class="btn glass" href="https://github.com/Mikadolebg/Halal-Station-ps4/releases/latest/download/Halal-Station-Complete.pkg">Complete edition, 251 MB<small>The three apps inside, no internet needed</small></a></div>
+    <p class="need">You need GoldHEN: install the package with its Package Installer. Halal Station is free, and sends nothing about you.</p></div>
+</div></section>
+
+<dialog id="cinema" aria-label="The films" tabindex="-1" autofocus>
+  <div id="box"><video id="v" playsinline preload="none"></video></div>
+  <div id="bar">
+    <div id="time"><span id="now">0:00</span><input class="line" id="line" type="range" min="0" max="1000" value="0" aria-label="Where the film is"><span id="all">0:00</span></div>
+    <div id="keys">
+      <div id="choose"><div id="shelf" role="group" aria-label="Films"></div>
+        <div id="pace"><button class="pill" type="button" id="speed" aria-haspopup="true" aria-expanded="false" aria-label="Speed, 1×"><b>1×</b><span>speed</span></button><div id="paces" role="radiogroup" aria-label="Speed"></div></div></div>
+      <div id="moves"><button class="pill" type="button" id="back" aria-label="Ten seconds back"><svg viewBox="0 0 24 24"><path d="M12 4.500a8.200 8.200 0 1 1-7.800 5.700M12 4.500L8.800 1.700M12 4.500L8.800 7.300"/><text x="12" y="15.800">10</text></svg></button><button class="pill" type="button" id="play" aria-label="Pause"><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button><button class="pill" type="button" id="ahead" aria-label="Ten seconds forward"><svg viewBox="0 0 24 24"><path d="M12 4.500a8.200 8.200 0 1 0 7.800 5.700M12 4.500l3.200-2.800M12 4.500l3.200 2.800"/><text x="12" y="15.800">10</text></svg></button></div>
+      <button class="pill" type="button" id="sound" aria-label="Mute"><svg class="off" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/></svg><svg class="on" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.500a8 8 0 0 1 0 11"/></svg></button>
+    </div>
+  </div>
+  <button class="pill" type="button" id="leave" aria-label="Back to the room"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</dialog>
+
+<script type="application/json" id="data">{"room":{"wide":{"x":-1940,"y":-1250,"w":5800,"h":3300},"tall":{"x":-290,"y":-1950,"w":2500,"h":4700}},"long":45.45,"places":[{"id":"day","name":"Daylight","t":0,"told":"Choose an app, it comes and installs.","c":"#ccd8f5"},{"id":"cinema","name":"Cinema","t":7.9,"told":"Every app is one press away.","c":"#8f8f8f"},{"id":"glass","name":"Glass","t":12.27,"told":"See what an app does before you take it.","c":"#3fae8c"},{"id":"room","name":"Living room","t":17.62,"told":"Open your apps from here.","c":"#c08d4f"},{"id":"pixel","name":"8-bit","t":21.78,"told":"Scan the code to have it on your phone.","c":"#a03fc0"},{"id":"paper","name":"Paper","t":26.05,"told":"Downloads go on where they stopped.","c":"#ece3d2"},{"id":"summit","name":"Summit","t":30.77,"told":"It tells you when a new version is out.","c":"#c08a78"},{"id":"poster","name":"Poster","t":35.65,"told":"Nine themes, change whenever you like.","c":"#fcd80c"},{"id":"waves","name":"Waves","t":39.68,"told":"This one never stops moving.","c":"#2f6bff"}],"light":[763,785,806,708,776,864,668,745,857,763,785,806,708,776,864,668,745,857,763,785,806,708,776,864,668,745,857,763,785,806,708,776,864,668,745,857,763,785,806,708,776,864,668,745,857,763,785,806,708,775,864,668,745,857,806,827,849,698,767,854,652,726,837,760,780,795,737,764,780,699,729,751,754,773,781,751,766,756,721,741,730,758,774,780,764,771,754,742,747,722,762,775,778,771,775,744,760,756,707,766,777,778,779,778,743,767,759,704,767,777,776,780,779,739,768,761,701,766,777,776,780,779,739,769,761,701,767,777,776,781,779,739,769,761,701,767,777,776,781,779,738,769,761,701,768,779,775,785,783,740,772,765,704,768,779,775,785,783,740,772,765,704,768,779,775,785,783,740,772,765,704,768,779,775,785,783,740,772,765,704,774,784,781,785,783,740,773,766,705,774,784,781,785,783,740,773,766,705,774,784,781,785,783,740,773,766,705,774,784,781,785,783,740,773,766,705,774,785,781,785,783,741,774,766,705,774,785,781,785,783,741,774,766,705,774,785,781,785,783,741,774,766,705,774,785,781,785,783,741,774,766,705,774,785,781,785,783,741,774,766,705,774,785,781,785,783,741,774,766,705,774,785,782,785,783,741,774,766,705,774,785,782,785,783,741,774,766,705,775,785,782,786,783,741,774,766,705,775,785,782,786,783,741,774,766,705,775,785,782,786,783,741,774,766,705,775,785,782,786,783,741,774,766,705,775,785,782,786,783,741,774,766,705,775,785,782,786,783,741,774,766,705,775,785,782,786,783,741,774,766,705,775,785,782,786,783,741,774,766,705,774,785,783,786,783,741,774,766,705,774,785,783,786,783,741,774,766,705,774,785,782,786,783,741,774,766,705,774,785,783,786,783,741,774,766,705,774,786,783,786,783,741,774,766,705,775,786,783,786,783,741,774,766,705,775,786,783,786,783,741,774,766,705,775,786,783,786,783,741,774,766,705,775,786,783,786,783,740,774,766,705,775,786,783,786,783,740,774,766,705,775,786,783,786,783,740,774,766,705,775,786,783,786,783,740,774,766,705,775,786,783,786,783,740,774,766,705,775,786,783,786,783,740,774,766,705,775,786,784,786,783,740,774,766,705,771,782,779,786,783,740,775,767,706,771,782,779,785,783,740,775,767,706,771,782,779,785,783,740,775,767,706,771,782,780,785,783,740,775,767,706,771,782,780,785,783,740,775,767,706,771,783,780,785,783,740,775,767,706,771,783,780,785,783,740,775,767,706,782,794,790,785,783,740,775,767,706,782,794,790,785,783,740,775,767,706,782,794,790,786,783,740,775,767,706,782,794,790,785,783,740,775,767,706,782,794,790,785,783,740,775,767,706,782,794,790,785,783,740,775,767,706,782,794,790,785,783,740,775,767,706,782,794,790,785,783,740,775,767,706,782,794,790,785,783,740,775,767,706,782,794,790,785,783,740,775,767,706,783,794,791,785,783,740,775,767,706,783,794,791,785,783,740,775,767,706,681,708,708,727,747,712,712,730,678,444,465,464,622,662,651,601,636,618,269,287,289,534,593,603,506,560,569,150,165,168,470,536,565,438,498,534,81,91,94,425,495,543,391,456,512,56,63,65,406,475,535,372,436,506,55,62,65,407,475,535,373,436,506,55,62,65,407,475,535,373,436,506,55,62,65,407,475,535,373,436,506,39,47,48,408,476,536,372,435,505,61,69,68,408,473,518,370,432,490,65,72,70,410,468,486,374,427,459,66,72,69,422,463,450,392,426,427,67,72,68,435,461,425,411,426,402,68,73,67,446,460,409,425,427,389,68,73,67,446,461,409,425,427,388,68,73,67,446,461,409,425,427,388,68,73,67,446,461,409,425,427,388,68,73,67,446,461,409,425,427,388,68,73,67,446,461,409,425,427,388,68,73,67,446,461,409,425,427,388,68,73,67,446,461,409,425,427,388,68,73,67,448,463,411,427,429,389,69,73,67,448,463,411,427,429,389,69,73,67,448,463,411,427,429,389,46,49,44,449,466,413,427,429,389,71,75,71,465,484,428,429,434,388,72,76,72,473,496,436,427,438,387,73,77,73,485,514,450,425,448,391,74,78,73,496,530,465,425,457,395,75,79,73,501,541,469,424,463,395,75,79,73,500,542,469,422,464,395,75,79,73,500,542,469,422,464,394,75,79,73,500,542,469,422,464,394,75,79,73,500,542,469,422,464,394,75,79,73,500,542,469,422,464,395,75,79,73,500,542,469,422,464,395,75,79,73,500,542,469,422,464,395,75,79,73,499,544,469,421,466,395,74,79,73,499,544,469,421,466,395,74,79,73,499,544,469,421,466,395,74,79,73,499,544,469,421,466,395,75,79,73,499,544,469,421,466,395,75,79,73,499,544,469,421,466,395,65,79,73,454,513,443,409,465,391,54,84,79,399,472,406,401,471,387,50,100,96,357,440,378,397,480,389,53,128,123,325,418,354,395,495,391,62,169,162,309,408,339,398,518,396,67,184,177,311,409,341,405,528,406,67,184,177,311,408,341,405,528,406,62,190,182,343,435,362,401,525,396,106,237,222,429,505,437,329,481,327,242,347,321,452,521,452,222,393,253,351,439,397,427,496,423,150,286,210,360,446,402,422,493,418,148,280,208,360,446,402,423,493,418,148,279,208,360,446,402,423,493,418,148,279,208,360,446,402,423,493,418,148,279,208,360,446,402,423,493,418,148,279,208,360,446,402,423,493,418,148,279,208,360,446,402,423,493,418,148,279,208,360,446,402,423,493,418,148,279,209,360,446,402,423,493,418,148,279,209,360,446,402,423,493,418,148,279,209,360,446,402,423,493,418,148,279,209,360,446,402,423,493,418,148,279,209,360,446,402,423,493,418,148,279,209,360,446,402,423,493,418,148,279,209,360,446,402,423,493,418,148,279,209,361,446,402,423,493,420,149,279,209,371,442,363,426,449,304,149,279,209,347,400,288,395,423,283,149,279,209,348,398,283,387,418,279,149,279,209,349,401,287,390,420,281,149,279,209,349,401,288,390,420,281,149,279,209,349,401,288,390,420,281,149,279,209,349,401,288,390,420,280,149,279,209,348,401,287,390,421,280,148,279,209,348,401,288,390,421,280,148,279,209,348,401,288,390,421,280,148,279,209,348,401,288,390,421,280,148,279,209,348,401,288,390,421,280,148,279,209,348,401,288,390,421,280,148,279,209,371,414,287,344,383,255,148,279,209,172,236,172,67,118,83,148,279,209,50,125,103,65,122,85,149,279,209,45,121,101,66,125,87,149,279,209,50,125,103,65,122,85,149,279,209,50,126,103,65,122,85,149,279,209,50,125,103,65,122,85,149,279,209,50,125,103,65,122,85,149,279,209,50,125,103,65,122,85,149,279,209,50,125,103,65,122,85,149,279,209,50,125,103,65,122,85,149,279,209,50,125,103,65,122,85,149,279,209,50,125,103,65,122,85,149,279,209,51,123,102,66,121,86,150,276,207,66,116,96,80,130,106,167,264,194,94,123,106,122,167,157,200,262,193,130,141,127,189,232,239,242,268,200,182,175,163,293,334,357,300,281,212,241,215,203,410,445,486,366,301,228,242,215,204,410,445,487,368,302,229,242,215,204,410,445,487,368,302,229,242,215,204,410,445,487,368,302,229,242,215,204,411,445,487,364,299,228,242,214,200,406,442,478,365,300,225,243,213,189,403,437,454,366,297,211,246,210,175,408,431,428,369,295,198,251,208,163,420,430,409,373,292,185,253,208,157,424,428,396,375,292,179,254,208,156,425,429,396,377,292,178,254,208,156,426,429,396,377,292,178,254,208,156,426,429,396,377,292,178,254,208,156,426,429,396,377,292,178,254,208,156,426,429,396,377,292,178,254,208,156,426,429,396,377,292,178,255,208,155,431,430,395,379,292,177,255,208,155,431,430,395,379,292,177,255,208,155,431,430,395,379,292,177,255,208,155,431,430,395,379,292,177,253,206,153,431,430,395,371,287,175,254,207,154,439,438,401,378,292,177,254,210,156,449,451,405,379,296,180,252,213,159,457,464,409,377,299,183,253,218,163,466,474,415,375,303,187,254,220,164,471,483,416,377,305,188,253,221,164,471,483,416,375,306,188,253,221,164,471,483,416,375,306,188,253,221,164,471,483,416,375,306,188,253,221,164,471,483,416,375,306,188,253,221,164,471,483,416,375,306,188,253,221,164,471,483,416,375,306,188,252,223,165,472,486,417,375,307,188,252,223,165,472,486,417,375,307,188,252,223,165,472,486,417,375,307,188,252,223,165,472,486,417,375,307,188,252,222,165,472,486,417,375,307,188,230,192,152,407,413,364,342,266,174,198,143,134,297,293,280,291,197,154,183,103,122,207,193,205,250,141,140,175,75,115,148,125,152,222,104,132,184,58,113,109,80,112,201,80,129,195,52,117,98,66,101,200,72,132,194,51,117,102,68,101,169,69,128,194,51,117,109,79,113,127,107,161,194,51,117,256,233,279,177,159,213,111,56,116,265,244,293,183,164,219,91,59,117,265,244,294,183,165,220,91,59,117,268,247,296,186,167,221,91,59,117,268,247,296,186,167,221,91,59,117,268,247,296,186,167,221,91,59,117,269,247,296,186,167,221,91,59,117,269,247,296,186,167,221,91,59,117,269,247,296,186,167,221,91,59,117,269,247,296,186,167,221,91,59,117,269,247,296,186,167,221,91,59,117,270,249,298,187,168,223,91,59,117,270,249,298,187,168,223,91,59,117,270,249,298,187,168,223,91,59,117,270,249,298,187,168,223,91,59,117,270,249,298,187,168,223,91,59,117,270,249,298,187,168,223,91,59,117,270,249,298,187,168,223,91,59,117,270,249,298,187,168,223,88,58,117,123,94,133,96,75,130,90,59,117,216,188,223,158,138,188,91,60,118,246,218,252,174,154,205,91,60,118,250,222,255,178,157,208,91,60,118,250,222,255,178,157,208,91,60,118,250,223,256,178,158,208,91,60,118,252,224,258,179,158,209,91,60,118,252,225,258,179,158,209,90,59,117,255,227,258,182,160,209,90,59,117,255,227,258,182,160,209,90,59,117,255,227,258,182,160,209,90,59,117,255,227,258,182,160,209,90,59,117,255,227,258,182,160,209,90,59,117,255,227,258,182,160,209,90,59,117,255,227,258,182,160,209,90,59,117,255,227,258,182,160,209,139,107,170,292,267,297,222,205,255,225,191,241,363,340,354,300,283,319,346,317,341,461,446,437,413,402,414,536,499,481,604,593,548,572,565,535,753,720,640,773,768,676,766,769,675,804,767,677,814,810,708,808,810,708,804,767,677,814,810,707,808,810,708,812,774,683,815,811,708,806,810,707,812,774,681,815,811,706,808,809,707,812,774,681,815,811,706,808,809,707,812,774,682,815,811,706,808,809,707,812,774,682,815,811,706,808,809,707,812,774,682,815,811,706,808,809,707,812,774,682,815,811,706,808,809,707,812,774,682,815,811,706,808,809,707,813,774,682,815,811,706,808,809,707,813,774,682,815,811,706,808,810,707,812,774,682,815,811,706,808,810,707,813,775,682,815,811,706,808,810,707,813,775,682,815,811,706,808,810,707,813,775,682,815,811,706,808,810,707,813,775,682,815,811,706,808,810,707,813,775,682,815,811,706,808,810,707,813,775,682,815,811,706,808,810,707,814,775,683,815,811,706,808,810,708,814,775,683,815,811,706,808,810,708,814,776,683,815,811,706,808,810,708,814,776,683,815,811,706,808,810,708,814,776,683,815,811,706,808,810,708,814,776,683,815,811,706,808,810,708,814,776,683,815,811,706,808,810,708,814,776,683,815,811,706,808,810,708,810,772,680,815,810,706,809,811,709,811,772,680,815,810,706,809,811,709,811,773,680,815,810,706,809,811,709,811,773,680,815,810,706,809,811,709,811,773,681,815,810,706,809,811,709,818,780,687,816,811,706,809,811,709,818,780,687,816,811,706,809,811,709,818,780,687,816,811,706,809,811,709,818,780,687,815,811,706,809,810,708,818,780,687,815,811,706,809,810,708,818,780,687,815,811,706,809,810,708,818,780,687,815,811,706,809,810,708,818,780,687,815,811,706,809,810,708,818,780,687,815,811,706,809,810,708,818,780,687,815,811,706,809,810,708,680,644,568,686,673,583,687,682,586,511,473,415,533,504,425,544,524,435,375,331,297,413,361,305,433,393,320,270,222,203,312,249,207,339,288,225,188,143,132,231,164,132,264,208,152,170,124,119,213,143,116,248,187,136,170,124,119,213,143,116,248,187,136,170,124,119,213,143,116,248,187,136,170,124,119,213,143,116,248,187,136,150,105,101,204,139,116,237,182,137,155,131,137,182,142,135,200,173,152,145,144,160,154,147,158,152,161,171,138,162,189,132,157,187,117,154,194,141,177,211,126,164,206,98,150,209,143,183,219,125,168,213,93,151,215,143,183,219,125,168,213,93,151,215,143,183,219,125,168,213,93,151,215,144,185,221,125,169,215,93,151,216,144,185,221,125,169,215,93,151,216,144,185,221,125,169,215,93,151,216,144,185,221,125,169,215,93,151,216,144,185,221,125,169,215,93,151,216,144,185,221,125,169,215,93,151,216,144,185,221,125,169,215,93,151,216,144,185,221,125,169,215,93,151,216,144,185,222,125,169,215,93,151,217,144,185,222,125,169,215,93,151,217,46,67,94,37,56,87,31,56,92,24,37,55,36,49,70,15,29,51,22,35,51,35,48,68,14,28,47,22,35,51,35,48,68,14,28,47,22,35,51,35,48,68,14,28,47,22,35,51,35,48,68,14,28,47,22,35,50,34,48,68,13,28,47,22,35,50,34,48,68,13,28,47,22,35,50,34,48,68,13,28,47,22,35,50,34,48,68,13,28,47,22,35,50,34,48,68,13,28,47,22,35,50,34,48,68,13,28,47,22,35,50,34,48,68,13,28,47,22,35,50,34,48,68,13,28,47,22,35,50,34,48,68,14,28,47,22,35,50,34,48,68,14,28,47,22,35,50,34,48,68,13,28,47,22,35,50,34,48,68,13,28,47,22,35,50,34,48,68,13,28,47,22,35,50,34,48,68,13,28,47,22,35,50,34,48,68,13,28,47,22,35,50,34,48,68,13,28,47,53,62,42,65,76,58,43,58,52,124,114,36,138,130,54,116,121,71,247,192,34,263,212,57,240,214,103,415,293,33,436,322,66,414,340,146,641,425,35,671,464,82,651,503,204,694,449,37,727,489,87,708,532,218,695,449,37,727,489,87,708,532,218,697,450,37,720,485,88,708,532,218,697,450,37,722,487,88,772,564,201,697,450,37,766,491,47,762,490,72,716,501,130,735,486,83,765,492,72,866,585,121,735,486,83,765,492,72,866,585,121,735,486,83,765,492,72,866,585,121,735,486,83,765,492,72,866,585,121,735,486,83,765,492,72,866,585,121,735,486,83,765,492,72,867,585,121,736,487,84,766,492,73,867,585,121,736,487,84,766,492,73,867,585,121,736,487,84,766,492,73,867,585,121,736,487,84,766,492,73,867,585,121,736,487,84,766,492,73,867,585,121,736,487,84,766,492,73,867,585,121,736,487,84,766,492,73,867,585,121,738,488,84,764,491,73,867,585,121,745,491,83,757,488,75,721,516,124,627,438,85,612,420,78,394,357,128,353,315,91,298,268,82,185,231,136,176,214,102,100,147,87,115,167,144,114,160,113,37,86,92,109,157,146,108,151,117,33,76,93,109,157,146,108,151,117,33,76,93,109,157,146,108,151,117,33,76,93,109,157,146,109,151,117,32,76,93,109,157,146,109,151,117,32,76,93,109,157,146,109,151,117,32,76,93,109,157,146,109,151,117,32,76,93,109,157,146,109,151,117,32,76,93,109,157,146,109,151,117,32,76,93,109,157,146,109,151,117,32,76,93,109,157,146,109,151,117,32,76,93,89,144,148,92,146,129,27,75,101,58,118,176,71,141,181,20,73,138,35,98,211,58,141,244,15,72,186,21,82,259,53,146,324,12,72,249,13,70,318,54,156,423,11,74,326,12,65,357,59,162,482,11,75,374,12,65,357,59,162,483,11,75,374,12,65,357,59,163,483,11,75,374,12,66,357,59,163,485,11,75,374,12,65,357,59,163,485,11,75,374,12,66,357,59,163,485,11,75,373,12,66,357,59,163,485,11,75,373,12,66,357,60,163,485,11,75,373,12,66,357,60,163,485,11,75,373,12,65,357,60,163,485,11,75,373,4,65,357,30,119,468,4,65,361,13,91,302,64,193,425,9,89,302,12,108,229,62,213,346,9,105,227,11,128,171,61,239,281,9,126,168,11,145,129,60,261,231,8,143,125,11,153,119,60,270,221,8,150,115,10,153,118,60,270,221,8,150,114,10,153,118,60,270,222,8,150,114,10,153,118,60,270,222,8,150,114,10,153,118,60,269,222,8,151,114,10,153,118,60,270,223,8,150,114,10,153,118,60,269,223,8,150,114,10,153,118,60,269,223,8,150,114,10,153,118,60,269,223,8,150,114,10,153,118,60,269,222,8,150,114,10,153,118,60,269,223,8,150,114,10,153,118,60,269,223,8,150,114,10,153,118,60,269,222,8,151,114,10,153,118,60,269,222,8,150,114,10,153,118,60,269,222,8,150,114,10,153,118,60,269,222,8,150,114,4,134,110,34,217,179,3,135,111,21,121,169,72,207,258,19,122,167,40,91,231,99,170,330,37,91,229,66,67,298,135,136,407,64,66,296,89,54,347,166,119,464,86,53,348,98,50,364,177,115,482,94,50,363,98,50,363,177,114,482,94,50,363,98,50,363,177,114,482,94,50,363,98,50,363,177,114,482,94,50,363,98,50,364,177,114,482,94,50,363,98,50,364,177,114,482,94,50,363,98,50,364,177,114,482,94,50,363,98,50,364,178,114,482,95,50,364,98,50,364,178,114,482,95,50,364,98,50,364,178,114,483,95,50,364,98,50,364,178,114,483,95,50,364,98,50,364,178,113,483,95,50,364,98,50,364,178,113,483,95,50,364,98,50,364,178,113,483,95,50,364,98,50,364,177,113,482,95,50,364,98,50,365,178,113,482,95,50,365,98,50,365,178,113,482,95,49,365,150,97,414,220,164,517,138,94,415,243,189,485,297,251,578,218,181,495,365,321,561,397,373,646,323,305,578,524,502,662,524,535,739,458,479,693,717,735,770,681,736,838,627,697,817],"stills":{"quran":[662,744,851,707,784,887,682,762,869],"mushaf":[706,703,618,704,736,698,701,694,616],"rules":[702,792,645,856,899,852,672,762,619],"home":[16,95,432,51,146,474,21,126,500]},"films":[{"id":"quran","name":"Quran","long":146.85},{"id":"mushaf","name":"Mushaf","long":180.7},{"id":"rules","name":"Rules of Medinah","long":148.1}]}</script>
+<script src="page.js"></script>
+</body>
+</html>
