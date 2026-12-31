@@ -1,0 +1,134 @@
+# What the station does on the television of the page: another theme, and another thing it
+# can do, each time. quiet 1: it is not filmed.
+quiet 1
+start theme=day
+app quran here=1.1
+app mushaf here=no
+app rules-of-medinah here=no
+news 2
+wait 1800
+quiet 0
+mark day
+wait 1100
+press right
+wait 1300
+bring mushaf 0.9.2 4200
+wait 1700
+quiet 1
+start theme=cinema
+app quran here=1.1
+app mushaf here=0.9.2
+app rules-of-medinah here=0.9.1
+news 2
+wait 1800
+quiet 0
+mark cinema
+wait 900
+press right
+wait 1500
+press right
+wait 2300
+quiet 1
+start theme=glass
+app quran here=1.1
+app mushaf here=0.9.2
+app rules-of-medinah here=0.9.1
+news 2
+press right
+wait 1800
+quiet 0
+mark glass
+wait 700
+press square
+wait 1900
+press right
+wait 1300
+press right
+wait 1700
+quiet 1
+start theme=room
+app quran here=1.1
+app mushaf here=0.9.2
+app rules-of-medinah here=0.9.1
+news 2
+wait 1800
+quiet 0
+mark room
+wait 900
+press right
+wait 1500
+press right
+wait 2100
+quiet 1
+start theme=pixel
+app quran here=1.1
+app mushaf here=0.9.2
+app rules-of-medinah here=0.9.1
+news 2
+wait 1800
+quiet 0
+mark pixel
+wait 600
+press r1
+wait 2000
+press down
+wait 2000
+quiet 1
+start theme=paper
+app quran here=1.1
+app mushaf here=0.9.2
+app rules-of-medinah here=no
+news 2
+press right 2
+wait 1800
+quiet 0
+mark paper
+wait 700
+bring rules-of-medinah 0.9.1 3000
+wait 1500
+quiet 1
+start theme=summit
+app quran here=1.1
+app mushaf here=0.9.2
+app rules-of-medinah here=0.9.1
+wait 1800
+quiet 0
+mark summit
+wait 900
+press right
+wait 1700
+app mushaf here=0.9.1
+news 2
+wait 2700
+quiet 1
+start theme=poster
+app quran here=1.1
+app mushaf here=0.9.2
+app rules-of-medinah here=0.9.1
+news 2
+press right
+wait 1800
+quiet 0
+mark poster
+wait 700
+press r1 2
+wait 1500
+press right
+wait 500
+press right
+wait 1500
+quiet 1
+start theme=waves
+app quran here=1.1
+app mushaf here=0.9.2
+app rules-of-medinah here=0.9.1
+news 2
+wait 1800
+quiet 0
+mark waves
+wait 1500
+press right
+wait 2000
+press right
+wait 2600
+mark end
